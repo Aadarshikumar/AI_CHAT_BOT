@@ -32,6 +32,10 @@ nav {
   font-size: 2vmax;
 }
 
+.logo{
+  cursor: pointer;
+}
+
 .cate {
   display: flex;
   align-items: center;
@@ -145,6 +149,7 @@ form input {
   flex-direction: column;
   gap: 20px;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .user, .ai {
@@ -155,6 +160,22 @@ form input {
   border: 2px solid rgba(255, 255, 255, 0.297);
   border-radius: 20px;
   font-size: 20px;
+  display: flex;
+  align-items: start;
+  gap: 20px;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.user img{
+  width: 200px;
+  border-radius: 20px;
+}
+
+.ai img {
+  width: min(100%, 480px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .pop-up {

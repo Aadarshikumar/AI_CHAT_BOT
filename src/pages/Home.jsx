@@ -9,29 +9,35 @@ import Chat from "./Chat.jsx";
 import { useContext } from "react";
 import { dataContext, user, PrevUser } from "../context/UserContext.jsx";
 import { generateResponse } from "../gemini.js";
+import { query } from "../huggingFace.js";
 
 
 function Home() {
-    let {letStartRes, setLetStartRes, popUp, setPopUp, input, setInput, feature, setFeature, showResult, setShowResult} = useContext(dataContext);
+    let {letStartRes, setLetStartRes, popUp, setPopUp, input, setInput, feature, setFeature, showResult, setShowResult, prevFeature, setPrevFeature} = useContext(dataContext);
     async function handleSubmit(e) {
         setLetStartRes(true);
+        setShowResult("");
         PrevUser.data = user.data;
         PrevUser.mime_type = user.mime_type;
         PrevUser.imgUrl = user.imgUrl;
-        PrevUser.prompt = input;
-        
+        PrevUser.prompt = input.trim() || "Describe this image.";
+        setPrevFeature(feature);
         // setPrevInput(input);
         setInput("");
         let result = await generateResponse();
         setShowResult(result);
+        setFeature("chat");
+        user.data = null;
+        user.mime_type = null;
+        user.imgUrl = null;
     }
 
     function handleImage(e) {
         setFeature("upimg");
         let file = e.target.files[0];
+        if (!file) return;
 
         let reader = new FileReader();
-        reader.readAsDataURL(file);
         reader.onload = (event) => {
             let base64 = event.target.result.split(',')[1];
             user.data = base64;
@@ -42,10 +48,40 @@ function Home() {
         reader.readAsDataURL(file);
     }
 
+
+    async function handleGenerateImg() {
+        setLetStartRes(true);
+        setPrevFeature("genimg");
+        setShowResult("");
+        PrevUser.prompt = input.trim();
+        PrevUser.imgUrl = null;
+
+        console.log("[HF] Prompt submitted:", PrevUser.prompt);
+
+        try {
+            const response = await query();
+            const url = typeof response === "string" ? response : URL.createObjectURL(response);
+            console.log("[HF] Final image URL ready.");
+            PrevUser.imgUrl = url;
+            setShowResult(url);
+        } catch (error) {
+            console.error("Hugging Face generation error:", error);
+            setPrevFeature("chat");
+            setShowResult(error?.message || "Unable to generate image right now.");
+        } finally {
+            setInput("");
+            setFeature("chat");
+        }
+    }
+
+
     return (
         <div className="home">
             <nav>
-                <div className="logo">
+                <div className="logo" onClick={() => {
+                    setLetStartRes(false);
+                    setFeature("chat");
+                }}>
                     Smart AI Bot
                 </div>
             </nav>
@@ -60,7 +96,7 @@ function Home() {
                         <span>Upload Image</span>
 
                     </div>
-                    <div className="genImg" onClick={()=> setFeature("genImg")}>
+                    <div className="genImg" onClick={()=> setFeature("genimg")}>
                         <RiImageAiFill />
                         <span>Generate Image</span>
 
@@ -78,16 +114,27 @@ function Home() {
 
             <form className="input-box" onSubmit={(e) =>{
                 e.preventDefault();
-                if (input){
-                    handleSubmit(e)}
+                if (input.trim() || user.data){
+                    if(feature === 'genimg'){
+                        handleGenerateImg();
+                    }
+                    else {
+                        handleSubmit(e);
+                         }
+                    }
                 }
                 }>
                 {popUp? <div className="pop-up">
-                    <div className="select-up" onClick={() => document.getElementById('inputImg').click()}>
+                    <div className="select-up" onClick={() => {
+                        setPopUp(false);
+                        setFeature("chat");
+                     document.getElementById('inputImg').click()} }>
                         <RiImageAddLine />
                         <span>Upload Image</span>
                     </div>
-                    <div className="select-gen" onClick={()=> setFeature("genImg")}>
+                    <div className="select-gen" onClick={()=> {
+                        setPopUp(false);
+                        setFeature("genimg")}}>
                         <RiImageAiFill />
                         <span>Generate Image</span>
 
@@ -98,7 +145,7 @@ function Home() {
                 <div id="add" onClick={() => {
                     setPopUp(prev => !prev)
                 }}>
-                    {feature == "genImg" ? <RiImageAiFill id="genImg" /> : <FiPlus />}
+                    {feature == "genimg" ? <RiImageAiFill id="genImg" /> : <FiPlus />}
 
                 
 

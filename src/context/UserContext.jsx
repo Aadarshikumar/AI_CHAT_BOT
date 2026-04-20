@@ -20,12 +20,14 @@ function UserContext({children}) {
     let [input, setInput] = useState("");
     let [feature, setFeature] = useState("chat");
     let [showResult, setShowResult] = useState("");
+    let [prevFeature, setPrevFeature] = useState("chat");
     let value = {
         letStartRes, setLetStartRes,
         popUp, setPopUp,
         input, setInput,
         feature, setFeature,
-        showResult, setShowResult
+        showResult, setShowResult,
+        prevFeature, setPrevFeature
     }
     return (
         <div>
