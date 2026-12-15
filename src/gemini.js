@@ -11,6 +11,7 @@ function getModels() {
     const fallbacks = ["gemini-2.0-flash", "gemini-1.5-flash"];
     return [...new Set([configuredModel, ...fallbacks].filter(Boolean))];
 }
+// Aadarsh console testing
 
 function extractText(data) {
     const parts = data?.candidates?.[0]?.content?.parts || [];
